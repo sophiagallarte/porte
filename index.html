@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>Portefeuille</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:#1c2942;--accent:#d4af37;
+  --bg:#f6f7fb;--text:#222;--card:#fff;--shadow:rgba(0,0,0,0.1);
+}
+[data-theme="dark"]{--primary:#0f172a;--accent:#facc15;--bg:#1e1e1e;--text:#fafafa;--card:#2a2a2a;--shadow:rgba(255,255,255,0.1);}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Poppins",sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;transition:.3s;}
+header{position:sticky;top:0;background:var(--primary);color:rgb(0, 0, 0);padding:1rem;text-align:center;z-index:50;}
+header h1{margin:0;font-weight:600;}
+.theme-toggle{position:absolute;right:20px;top:20px;background:var(--accent);border:none;border-radius:50%;width:35px;height:35px;cursor:pointer;font-size:1.1rem;color:var(--primary);}
+.hero{height:80vh;background:url('https://i.pinimg.com/736x/eb/ab/17/ebab1706004491d125891541ea53f41b.jpg') center/cover fixed;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:white;text-shadow:0 3px 6px rgba(0,0,0,.6);}
+.hero h2{font-size:2.5rem;margin:0;}
+.hero p{font-size:1.1rem;margin:1rem 0;}
+.hero button{background:var(--accent);color:var(--primary);border:none;padding:12px 28px;border-radius:8px;font-weight:600;cursor:pointer;}
+.hero button:hover{opacity:.9;}
+.controls{max-width:1200px;margin:2rem auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:0 1rem;}
+.controls select,.controls input{padding:8px 10px;border-radius:6px;border:1px solid #ccc;font-family:inherit;margin:.3rem;}
+.app{max-width:1200px;margin:1rem auto;padding:0 1rem;}
+.wallet-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.5rem;}
+.wallet-card{background:var(--card);border-radius:16px;box-shadow:0 3px 10px var(--shadow);text-align:center;padding:15px;position:relative;transition:.3s;}
+.wallet-card:hover{transform:translateY(-6px);box-shadow:0 6px 16px var(--shadow);}
+.wallet-card img{width:100%;height:160px;object-fit:cover;border-radius:12px;}
+.wallet-card h3{margin:10px 0 4px;}
+.wallet-card p{color:var(--accent);font-weight:600;}
+button.add{background:var(--primary);color:white;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;}
+button.add:hover{opacity:.8;}
+.heart{position:absolute;top:10px;right:10px;font-size:1.3rem;color:#ccc;cursor:pointer;}
+.heart.active{color:var(--accent);}
+.cart-drawer{position:fixed;right:-400px;top:0;width:350px;height:100%;background:var(--card);box-shadow:-2px 0 10px var(--shadow);transition:right .4s ease;z-index:100;display:flex;flex-direction:column;}
+.cart-drawer.open{right:0;}
+.cart-header{background:var(--primary);color:white;padding:1rem;text-align:center;font-weight:bold;}
+.cart-content{flex:1;overflow:auto;padding:1rem;}
+.cart-content ul{list-style:none;padding:0;margin:0;}
+.cart-content li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ccc;padding:8px 0;}
+.qty{display:flex;align-items:center;gap:6px;}
+.qty button{background:var(--accent);border:none;padding:2px 6px;cursor:pointer;}
+.cart-footer{padding:1rem;text-align:center;border-top:1px solid #ccc;}
+#cartToggle{position:fixed;top:20px;right:20px;background:var(--accent);color:var(--primary);border:none;border-radius:50px;padding:10px 14px;cursor:pointer;font-weight:600;box-shadow:0 3px 8px var(--shadow);z-index:110;}
+.discount{margin-top:1rem;}
+.discount input{padding:6px;border-radius:6px;border:1px solid #ccc;}
+.discount button{background:var(--accent); border:none;padding:6px 10px;margin-left:4px;cursor:pointer;}
+.fade-up{opacity:0;transform:translateY(30px);transition:.6s;}
+.fade-up.show{opacity:1;transform:translateY(0);}
+footer{text-align:center;padding:1.5rem;background:var(--primary);color:white;margin-top:3rem;}
+footer a{color:var(--accent);margin:0 8px;text-decoration:none;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Portefeuille</h1>
+  <button class="theme-toggle" id="themeToggle">🌙</button>
+</header>
+
+<section class="hero">
+  <h2>Luxury in Your Pocket</h2>
+  <p>Discover wallets crafted for elegance, built for everyday excellence.</p>
+  <button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+</section>
+
+<div class="controls">
+  <div>
+    <select id="category">
+      <option value="all">All</option>
+      <option value="luxury">Luxury</option>
+      <option value="budget">Budget</option>
+    </select>
+    <select id="sort">
+      <option value="default">Sort</option>
+      <option value="low">Price: Low → High</option>
+      <option value="high">Price: High → Low</option>
+    </select>
+  </div>
+  <input type="text" id="discountCode" placeholder="Enter discount code">
+  <button id="applyDiscount">Apply</button>
+</div>
+
+<button id="cartToggle">🛒 <span id="cartCount">0</span></button>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">Your Cart</div>
+  <div class="cart-content"><ul id="cartList"></ul></div>
+  <div class="cart-footer">
+    <h3>Total: ₱<span id="total">0</span></h3>
+    <button onclick="checkout()" style="background:var(--primary);color:white;padding:10px 20px;border:none;border-radius:6px;">Checkout</button>
+  </div>
+</div>
+
+<div class="app" id="shop">
+  <div class="wallet-list" id="walletList"></div>
+</div>
+
+<footer>
+  <p>© 2025 Portefeuille</p>
+  <p>Sophia Gallarte</p>
+</footer>
+
+<script>
+const wallets=[
+{id:1,name:"Ctrl P",price:2599,cat:"luxury",img:"https://images.urbndata.com/is/image/UrbanOutfitters/49715600_001_b?$xlarge$&fit=constrain&…"},
+{id:2,name:"Send Money",price:899,cat:"budget",img:"https://tse3.mm.bing.net/th/id/OIP.y9xSw7o7qaHIg79kO1xHiAAAAA?cb=12&rs=1&pid=ImgDetMain&…"},
+{id:3,name:"Arep",price:1999,cat:"luxury",img:"https://i.pinimg.com/1200x/22/c8/3b/22c83bc5cd19900b39a7edac0e0607d1.jpg"},
+{id:4,name:"Waley",price:699,cat:"budget",img:"https://tse4.mm.bing.net/th/id/OIP.OgOZ_ztjMjUotZtjV4yiWQHaHa?cb=12&rs=1&pid=ImgDetMain&…"},
+{id:5,name:"$",price:1599,cat:"luxury",img:"https://tse3.mm.bing.net/th/id/OIP.5J-DP1XU1lub4NJn8mnXDgHaFS?cb=12&rs=1&pid=ImgDetMain&… "},
+
+];
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+let wishlist=JSON.parse(localStorage.getItem("wishlist"))||[];
+let discount=0;
+
+const walletList=document.getElementById("walletList");
+const cartList=document.getElementById("cartList");
+const totalEl=document.getElementById("total");
+const cartCount=document.getElementById("cartCount");
+const drawer=document.getElementById("cartDrawer");
+
+function renderWallets(){
+  const cat=document.getElementById("category").value;
+  const sort=document.getElementById("sort").value;
+  let filtered=[...wallets];
+  if(cat!=="all")filtered=filtered.filter(w=>w.cat===cat);
+  if(sort==="low")filtered.sort((a,b)=>a.price-b.price);
+  if(sort==="high")filtered.sort((a,b)=>b.price-a.price);
+  walletList.innerHTML="";
+  filtered.forEach(w=>{
+    const card=document.createElement("div");
+    const fav=wishlist.includes(w.id)?"active":"";
+    card.className="wallet-card fade-up";
+    card.innerHTML=`<span class="heart ${fav}" data-id="${w.id}">❤️</span>
+      <img src="${w.img}" alt="${w.name}">
+      <h3>${w.name}</h3><p>₱${w.price}</p>
+      <button class="add" data-id="${w.id}">Add to Cart</button>`;
+    walletList.appendChild(card);
+  });
+  animate();
+}
+function renderCart(){
+  cartList.innerHTML="";
+  let total=0;
+  cart.forEach((item,i)=>{
+    total+=item.price*item.qty;
+    const li=document.createElement("li");
+    li.innerHTML=`${item.name}
+      <div class="qty">
+        <button data-i="${i}" data-act="dec">−</button>
+        <span>${item.qty}</span>
+        <button data-i="${i}" data-act="inc">+</button>
+      </div>
+      ₱${item.price*item.qty}`;
+    cartList.appendChild(li);
+  });
+  if(discount>0)total*=1-discount;
+  totalEl.textContent=total.toLocaleString();
+  cartCount.textContent=cart.reduce((a,b)=>a+b.qty,0);
+  localStorage.setItem("cart",JSON.stringify(cart));
+}
+function addToCart(id){
+  const item=wallets.find(w=>w.id===id);
+  const existing=cart.find(i=>i.id===id);
+  if(existing)existing.qty++;else cart.push({...item,qty:1});
+  renderCart();drawer.classList.add("open");
+}
+function changeQty(i,act){
+  if(act==="inc")cart[i].qty++;else cart[i].qty--;
+  if(cart[i].qty<=0)cart.splice(i,1);
+  renderCart();
+}
+function toggleWish(id){
+  wishlist.includes(id)?wishlist=wishlist.filter(x=>x!==id):wishlist.push(id);
+  localStorage.setItem("wishlist",JSON.stringify(wishlist));
+  renderWallets();
+}
+function checkout(){alert("✅ Checkout Successful!");cart=[];renderCart();}
+document.getElementById("applyDiscount").onclick=()=>{
+  const code=document.getElementById("discountCode").value.trim().toLowerCase();
+  if(code==="zen143"){discount=.1;alert("🎉 20% Discount Applied!");}
+  else{discount=0;alert("Invalid code");}
+  renderCart();
+};
+walletList.addEventListener("click",e=>{
+  if(e.target.classList.contains("add"))addToCart(parseInt(e.target.dataset.id));
+  if(e.target.classList.contains("heart"))toggleWish(parseInt(e.target.dataset.id));
+});
+cartList.addEventListener("click",e=>{
+  if(e.target.dataset.i!==undefined)changeQty(parseInt(e.target.dataset.i),e.target.dataset.act);
+});
+document.getElementById("cartToggle").onclick=()=>drawer.classList.toggle("open");
+document.getElementById("category").onchange=document.getElementById("sort").onchange=renderWallets;
+
+const themeToggle=document.getElementById("themeToggle");
+themeToggle.onclick=()=>{
+  const t=document.body.getAttribute("data-theme")==="dark"?"light":"dark";
+  document.body.setAttribute("data-theme",t);
+  themeToggle.textContent=t==="dark"?"☀️":"🌙";
+  localStorage.setItem("theme",t);
+};
+document.body.setAttribute("data-theme",localStorage.getItem("theme")||"light");
+
+function animate(){
+  const faders=document.querySelectorAll(".fade-up");
+  const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add("show");});},{threshold:.2});
+  faders.forEach(f=>obs.observe(f));
+}
+renderWallets();renderCart();
+</script>
+</body>
+</html>
